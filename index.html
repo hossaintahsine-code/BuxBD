@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuxBD - Play Games & Earn Rewards</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        header { width: 100%; background: #1e293b; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+        .logo { font-size: 26px; font-weight: bold; color: #38bdf8; }
+        .logo span { color: #22c55e; }
+        .points-badge { background: #0284c7; padding: 8px 16px; border-radius: 20px; font-weight: bold; }
+        .container { max-width: 800px; width: 90%; margin-top: 40px; text-align: center; }
+        .card { background: #1e293b; padding: 30px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 20px; }
+        input { width: 65%; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 16px; margin-right: 10px; margin-bottom: 10px; }
+        button { padding: 12px 24px; border-radius: 8px; border: none; background: #22c55e; color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #16a34a; }
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 20px; }
+        .game-box { background: #0f172a; padding: 20px; border-radius: 10px; border: 1px solid #334155; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Bux<span>BD</span></div>
+        <div class="points-badge">Points: <span id="userPoints">0</span> R$</div>
+    </header>
+
+    <div class="container">
+        <!-- Login Section -->
+        <div id="loginBox" class="card">
+            <h2>Start Earning Free Rewards on BuxBD!</h2>
+            <p style="color: #94a3b8; margin: 10px 0 20px;">Enter your Roblox Username to link your account (No password required).</p>
+            <input type="text" id="usernameInput" placeholder="Enter Roblox Username...">
+            <button onclick="loginUser()">Link Account</button>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboardBox" class="card hidden">
+            <h2>Welcome, <span id="displayUser" style="color: #38bdf8;">Player</span>!</h2>
+            <p style="color: #94a3b8; margin-top: 5px;">Play sponsored games below for 20 minutes to earn points.</p>
+            
+            <div class="games-grid">
+                <div class="game-box">
+                    <h3>Mega Obby Parkour</h3>
+                    <p style="color: #22c55e; margin: 10px 0;">Reward: +5 Points</p>
+                    <button onclick="earnDemoPoints(5)">Play & Earn</button>
+                </div>
+                <div class="game-box">
+                    <h3>Super Tycoon City</h3>
+                    <p style="color: #22c55e; margin: 10px 0;">Reward: +10 Points</p>
+                    <button onclick="earnDemoPoints(10)">Play & Earn</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let points = 0;
+        function loginUser() {
+            const username = document.getElementById('usernameInput').value.trim();
+            if (!username) {
+                alert("Please enter your Roblox username!");
+                return;
+            }
+            document.getElementById('displayUser').innerText = username;
+            document.getElementById('loginBox').classList.add('hidden');
+            document.getElementById('dashboardBox').classList.remove('hidden');
+        }
+
+        function earnDemoPoints(amount) {
+            points += amount;
+            document.getElementById('userPoints').innerText = points;
+            alert("Awesome! You earned " + amount + " points on BuxBD!");
+        }
+    </script>
+
+</body>
+</html>
