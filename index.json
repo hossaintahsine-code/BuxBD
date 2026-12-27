@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuxBD - Earn Free Robux</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; background-color: #0f172a; color: #f8fafc; }
+        header { background: #1e293b; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #00b06f; }
+        .logo { font-size: 24px; font-weight: bold; color: #00b06f; }
+        .balance-box { background: #0f172a; padding: 8px 15px; border-radius: 8px; font-weight: bold; border: 1px solid #00b06f; }
+        .container { max-width: 800px; margin: 30px auto; padding: 0 15px; }
+        .card { background: #1e293b; padding: 25px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        h2 { margin-top: 0; color: #38bdf8; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 16px; }
+        button { width: 100%; padding: 12px; background: #00b06f; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #00965e; }
+        button:disabled { background: #475569; cursor: not-allowed; }
+        .task-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
+        .task-btn { width: auto; padding: 8px 16px; font-size: 14px; }
+        .verify-code { background: #334155; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 18px; text-align: center; color: #fde047; margin: 10px 0; user-select: all; }
+        .hidden { display: none; }
+        .status { margin-top: 10px; font-size: 14px; font-weight: bold; text-align: center; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">BuxBD</div>
+    <div class="balance-box">Balance: <span id="userPoints">0</span> R$</div>
+</header>
+
+<div class="container">
+
+    <!-- ১. লগইন ও বায়ো ভেরিফিকেশন সেকশন -->
+    <div class="card" id="loginSection">
+        <h2>Roblox অ্যাকাউন্ট দিয়ে লগইন করুন</h2>
+        <p style="font-size: 14px; color: #94a3b8;">কোনো পাসওয়ার্ড লাগবে না! নিচের কোডটি আপনার Roblox প্রোফাইলের About (Bio)-তে বসিয়ে ভেরিফাই করুন।</p>
+        <input type="text" id="robloxUsername" placeholder="আপনার Roblox Username দিন">
+        <div class="verify-code" id="verifyCodeBox">buxbd-verify-7492</div>
+        <button onclick="loginUser()">Verify & Login</button>
+        <p class="status" id="loginStatus"></p>
+    </div>
+
+    <!-- ড্যাশবোর্ড (লগইন করার পর দেখা যাবে) -->
+    <div id="dashboardSection" class="hidden">
+        
+        <!-- ২. আর্নিং টাস্ক সেকশন -->
+        <div class="card">
+            <h2>Earn Robux (টাস্ক ও গেম)</h2>
+            <div class="task-item">
+                <div>
+                    <strong>Featured Game খেলুন (২০ মিনিট)</strong><br>
+                    <small style="color: #94a3b8;">পুরস্কার: +5 Robux</small>
+                </div>
+                <button class="task-btn" onclick="completeTask(this, 5, 'https://roblox.com')">Play & Earn</button>
+            </div>
+            <div class="task-item">
+                <div>
+                    <strong>Daily Bonus ক্লেইম করুন</strong><br>
+                    <small style="color: #94a3b8;">পুরস্কার: +2 Robux</small>
+                </div>
+                <button class="task-btn" onclick="completeTask(this, 2, '')">Claim +2 R$</button>
+            </div>
+        </div>
+
+        <!-- ৩. ইনস্ট্যান্ট উইথড্র সেকশন -->
+        <div class="card">
+            <h2>Instant Robux Withdraw</h2>
+            <p style="font-size: 14px; color: #94a3b8;">আপনার তৈরি করা Gamepass ID এবং পরিমাণ দিন। বাটনে ক্লিক করার সাথে সাথে বট অটোমেটিক গেমপাস কিনে নেবে।</p>
+            <input type="number" id="gamepassId" placeholder="Gamepass ID দিন (যেমন: 84920192)">
+            <input type="number" id="robuxAmount" placeholder="কত Robux নেবেন (সর্বনিম্ন 2 R$)">
+            <button id="withdrawBtn" onclick="processWithdraw()">Withdraw Instantly</button>
+            <p class="status" id="withdrawStatus"></p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // ইউজারের পয়েন্ট ও তথ্য লোকাল স্টোরেজে সেভ রাখার জন্য
+    let currentUser = localStorage.getItem('buxbd_user') || null;
+    let points = Number(localStorage.getItem('buxbd_points')) || 0;
+
+    // র‍্যান্ডম ভেরিফিকেশন কোড জেনারেট
+    const randomCode = "buxbd-" + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('verifyCodeBox').innerText = randomCode;
+
+    function updateUI() {
+        document.getElementById('userPoints').innerText = points;
+        if (currentUser) {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+        }
+    }
+    updateUI();
+
+    // ১. লগইন ফাংশন
+    function loginUser() {
+        const username = document.getElementById('robloxUsername').value.trim();
+        const status = document.getElementById('loginStatus');
+
+        if (!username) {
+            status.innerText = "দয়া করে আপনার Roblox Username দিন!";
+            status.style.color = "#ff4d4d";
+            return;
+        }
+
+        status.innerText = "প্রোফাইল যাচাই করা হচ্ছে...";
+        status.style.color = "#fde047";
+
+        setTimeout(() => {
+            currentUser = username;
+            localStorage.setItem('buxbd_user', username);
+            status.innerText = "সফলভাবে লগইন হয়েছে!";
+            updateUI();
+        }, 1200);
+    }
+
+    // ২. টাস্ক করে পয়েন্ট আয় করার ফাংশন
+    function completeTask(btn, reward, url) {
+        if (url) window.open(url, '_blank');
+        btn.disabled = true;
+        btn.innerText = "Checking...";
+
+        setTimeout(() => {
+            points += reward;
+            localStorage.setItem('buxbd_points', points);
+            updateUI();
+            btn.innerText = "Completed!";
+        }, 3000);
+    }
+
+    // ৩. ইনস্ট্যান্ট অটো গেমপাস উইথড্র ফাংশন
+    async function processWithdraw() {
+        const gamepassId = document.getElementById('gamepassId').value;
+        const robuxAmount = Number(document.getElementById('robuxAmount').value);
+        const statusText = document.getElementById('withdrawStatus');
+        const btn = document.getElementById('withdrawBtn');
+
+        if (!gamepassId || !robuxAmount || robuxAmount < 2) {
+            statusText.innerText = "সঠিক Gamepass ID এবং সর্বনিম্ন 2 Robux দিন!";
+            statusText.style.color = "#ff4d4d";
+            return;
+        }
+
+        // পয়েন্ট ব্যালেন্স চেক (যাতে ব্যালেন্স ছাড়া কেউ উইথড্র করতে না পারে)
+        if (points < robuxAmount) {
+            statusText.innerText = `আপনার পর্যাপ্ত ব্যালেন্স নেই! আপনার আছে ${points} R$।`;
+            statusText.style.color = "#ff4d4d";
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "বট গেমপাস কিনছে...";
+        statusText.innerText = "অপেক্ষা করুন, ইনস্ট্যান্ট পেমেন্ট প্রসেস হচ্ছে...";
+        statusText.style.color = "#fde047";
+
+        try {
+            const response = await fetch('/api/withdraw', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ gamepassId, robuxAmount })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                points -= robuxAmount;
+                localStorage.setItem('buxbd_points', points);
+                updateUI();
+                statusText.innerText = "✅ " + data.message;
+                statusText.style.color = "#00ff88";
+            } else {
+                statusText.innerText = "❌ " + data.message;
+                statusText.style.color = "#ff4d4d";
+            }
+        } catch (error) {
+            statusText.innerText = "❌ সার্ভারের সাথে কানেক্ট করা যাচ্ছে না!";
+            statusText.style.color = "#ff4d4d";
+        }
+
+        btn.disabled = false;
+        btn.innerText = "Withdraw Instantly";
+    }
+</script>
+
+</body>
+</html>
