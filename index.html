@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuxBD - Play Games & Earn Rewards</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        header { width: 100%; background: #1e293b; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+        .logo { font-size: 26px; font-weight: bold; color: #38bdf8; }
+        .logo span { color: #22c55e; }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .points-badge { background: #0284c7; padding: 8px 16px; border-radius: 20px; font-weight: bold; }
+        .btn-logout { background: #ef4444; padding: 8px 14px; font-size: 13px; border-radius: 8px; }
+        .container { max-width: 800px; width: 92%; margin-top: 30px; text-align: center; }
+        .card { background: #1e293b; padding: 25px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 20px; }
+        input, select { width: 75%; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 16px; margin-bottom: 12px; }
+        button { padding: 12px 24px; border-radius: 8px; border: none; background: #22c55e; color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #16a34a; }
+        button:disabled { background: #475569; cursor: not-allowed; }
+        .btn-withdraw { background: #f59e0b; color: #0f172a; }
+        .code-box { background: #0f172a; padding: 14px; border-radius: 8px; border: 2px dashed #38bdf8; color: #38bdf8; font-size: 18px; font-weight: bold; margin: 15px auto; width: 75%; user-select: all; }
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-top: 20px; }
+        .game-box { background: #0f172a; padding: 20px; border-radius: 10px; border: 1px solid #334155; }
+        .timer-text { color: #f59e0b; font-weight: bold; margin: 10px 0; font-size: 15px; }
+        .status-badge { font-size: 13px; margin-bottom: 8px; padding: 4px 8px; border-radius: 4px; display: inline-block; }
+        .history-list { text-align: left; margin-top: 18px; font-size: 14px; }
+        .history-item { background: #0f172a; padding: 12px; border-radius: 6px; margin-bottom: 8px; border-left: 4px solid #f59e0b; display: flex; justify-content: space-between; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Bux<span>BD</span></div>
+        <div class="header-right">
+            <div class="points-badge">Points: <span id="userPoints">0</span> R$</div>
+            <button id="logoutBtn" class="btn-logout hidden" onclick="logoutUser()">Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Step 1: Enter Username -->
+        <div id="loginBox" class="card">
+            <h2>Start Earning Free Rewards on BuxBD!</h2>
+            <p style="color: #94a3b8; margin: 10px 0 20px;">Enter your exact Roblox Username (No password required).</p>
+            <input type="text" id="usernameInput" placeholder="Enter Roblox Username...">
+            <br>
+            <button onclick="startVerification()">Next: Verify Account</button>
+        </div>
+
+        <!-- Step 2: Bio Verification -->
+        <div id="verifyBox" class="card hidden">
+            <h3>Verify Your Roblox Account</h3>
+            <p style="color: #94a3b8; margin-top: 10px;">Copy this code and paste it into your Roblox Profile Bio (About), then click Verify:</p>
+            <div class="code-box" id="verifyCodeText">buxbd-verify-1234</div>
+            <button onclick="completeVerification()">I Have Pasted It - Verify Now</button>
+        </div>
+
+        <!-- Step 3: Dashboard & Withdraw -->
+        <div id="dashboardBox" class="hidden">
+            <div class="card">
+                <h2>Welcome, <span id="displayUser" style="color: #38bdf8;">Player</span>!</h2>
+                <p style="color: #94a3b8; margin-top: 5px;">Join the game and stay active for 20 minutes. Progress saves automatically!</p>
+                
+                <div class="games-grid">
+                    <!-- Game 1: BMX LIFE -->
+                    <div class="game-box">
+                        <h3>[🚲] BMX LIFE</h3>
+                        <p style="color: #22c55e; margin: 8px 0;">Reward: +5 Points (20 Mins)</p>
+                        <div id="status1" class="status-badge hidden">Checking Roblox...</div>
+                        <div id="timer1" class="timer-text hidden">Time left: 20:00</div>
+                        <button id="btn1" onclick="startVerifiedTracking(1, 5, '74239662143166', 'https://roblox.com')">Play & Verify</button>
+                    </div>
+
+                    <!-- Game 2: Brookhaven RP -->
+                    <div class="game-box">
+                        <h3>Brookhaven RP</h3>
+                        <p style="color: #22c55e; margin: 8px 0;">Reward: +10 Points (20 Mins)</p>
+                        <div id="status2" class="status-badge hidden">Checking Roblox...</div>
+                        <div id="timer2" class="timer-text hidden">Time left: 20:00</div>
+                        <button id="btn2" onclick="startVerifiedTracking(2, 10, '4924922222', 'https://roblox.com')">Play & Verify</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Withdraw Card -->
+            <div class="card">
+                <h3 style="color: #f59e0b; margin-bottom: 10px;">Withdraw Your Rewards</h3>
+                <p style="color: #94a3b8; font-size: 14px; margin-bottom: 15px;">Minimum withdrawal is 5 Points (1 Point = 1 Robux).</p>
+                
+                <select id="rewardType">
+                    <option value="Robux (Gamepass)">Robux (via Gamepass)</option>
+                    <option value="Roblox Gift Card">Roblox Gift Card</option>
+                </select>
+                <br>
+                <input type="number" id="withdrawAmount" placeholder="Enter Points (Min 5)..." min="5">
+                <br>
+                <button class="btn-withdraw" onclick="requestWithdraw()">Request Withdraw</button>
+
+                <div id="historySection" class="history-list hidden">
+                    <h4 style="margin-bottom: 8px; color: #38bdf8;">Your Withdrawal History:</h4>
+                    <div id="historyItems"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let points = 0;
+        let currentUser = "";
+        let historyList = [];
+        let activeTimers = {};
+
+        const gamesConfig = {
+            1: { points: 5, placeId: '74239662143166', url: 'https://roblox.com' },
+            2: { points: 10, placeId: '4924922222', url: 'https://roblox.com' }
+        };
+
+        window.onload = function() {
+            const savedUser = localStorage.getItem('buxbd_user');
+            if (savedUser) {
+                currentUser = savedUser;
+                points = parseInt(localStorage.getItem('buxbd_points_' + currentUser)) || 0;
+                historyList = JSON.parse(localStorage.getItem('buxbd_history_' + currentUser)) || [];
+                showDashboard();
+
+                // রিফ্রেশ করার পর আগের অসমাপ্ত টাইমার থাকলে তা আবার চালু করবে
+                [1, 2].forEach(id => {
+                    const savedSecs = localStorage.getItem(`buxbd_timer_${currentUser}_${id}`);
+                    if (savedSecs !== null) {
+                        const secs = parseInt(savedSecs);
+                        if (secs <= 0) {
+                            showClaimReady(id, gamesConfig[id].points, gamesConfig[id].placeId, gamesConfig[id].url);
+                        } else {
+                            resumeTracking(id, gamesConfig[id].points, gamesConfig[id].placeId, gamesConfig[id].url, secs, false);
+                        }
+                    }
+                });
+            }
+        };
+
+        function startVerification() {
+            const username = document.getElementById('usernameInput').value.trim();
+            if (!username) return alert("Please enter your Roblox username!");
+            currentUser = username;
+            const code = "buxbd-" + Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('verifyCodeText').innerText = code;
+            document.getElementById('loginBox').classList.add('hidden');
+            document.getElementById('verifyBox').classList.remove('hidden');
+        }
+
+        function completeVerification() {
+            localStorage.setItem('buxbd_user', currentUser);
+            points = parseInt(localStorage.getItem('buxbd_points_' + currentUser)) || 0;
+            historyList = JSON.parse(localStorage.getItem('buxbd_history_' + currentUser)) || [];
+            showDashboard();
+        }
+
+        function showDashboard() {
+            document.getElementById('displayUser').innerText = currentUser;
+            document.getElementById('userPoints').innerText = points;
+            document.getElementById('loginBox').classList.add('hidden');
+            document.getElementById('verifyBox').classList.add('hidden');
+            document.getElementById('dashboardBox').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            renderHistory();
+        }
+
+        function startVerifiedTracking(gameId, rewardPoints, placeId, gameUrl) {
+            const savedSecs = localStorage.getItem(`buxbd_timer_${currentUser}_${gameId}`);
+            const startSecs = savedSecs !== null ? parseInt(savedSecs) : (20 * 60);
+            resumeTracking(gameId, rewardPoints, placeId, gameUrl, startSecs, true);
+        }
+
+        function resumeTracking(gameId, rewardPoints, placeId, gameUrl, secondsLeft, shouldOpenTab) {
+            if (activeTimers[gameId]) return;
+
+            if (shouldOpenTab) {
+                window.open(gameUrl, '_blank');
+            }
+
+            const btn = document.getElementById('btn' + gameId);
+            const timerText = document.getElementById('timer' + gameId);
+            const statusBadge = document.getElementById('status' + gameId);
+            
+            btn.disabled = true;
+            btn.innerText = "Tracking Active...";
+            timerText.classList.remove('hidden');
+            statusBadge.classList.remove('hidden');
+
+            let mins = Math.floor(secondsLeft / 60);
+            let secs = secondsLeft % 60;
+            timerText.innerText = `Time left: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+
+            let isCurrentlyPlaying = false;
+            activeTimers[gameId] = true;
+            localStorage.setItem(`buxbd_timer_${currentUser}_${gameId}`, secondsLeft);
+
+            async function verifyRobloxStatus() {
+                try {
+                    const res = await fetch(`/api/check?username=${encodeURIComponent(currentUser)}&placeId=${placeId}`);
+                    const data = await res.json();
+                    isCurrentlyPlaying = data.playing;
+
+                    if (isCurrentlyPlaying) {
+                        statusBadge.innerText = "✅ Verified: Playing in Roblox!";
+                        statusBadge.style.background = "#166534";
+                        statusBadge.style.color = "#86efac";
+                    } else {
+                        statusBadge.innerText = "⏸️ Paused: Please join the game!";
+                        statusBadge.style.background = "#991b1b";
+                        statusBadge.style.color = "#fca5a5";
+                    }
+                } catch (e) {
+                    statusBadge.innerText = "⚠️ Checking connection...";
+                }
+            }
+
+            verifyRobloxStatus();
+            const apiInterval = setInterval(verifyRobloxStatus, 15000);
+
+            const timerInterval = setInterval(() => {
+                if (isCurrentlyPlaying) {
+                    secondsLeft--;
+                    localStorage.setItem(`buxbd_timer_${currentUser}_${gameId}`, secondsLeft);
+                    let m = Math.floor(secondsLeft / 60);
+                    let s = secondsLeft % 60;
+                    timerText.innerText = `Time left: ${m}:${s < 10 ? '0' : ''}${s}`;
+
+                    if (secondsLeft <= 0) {
+                        clearInterval(timerInterval);
+                        clearInterval(apiInterval);
+                        delete activeTimers[gameId];
+                        showClaimReady(gameId, rewardPoints, placeId, gameUrl);
+                    }
+                }
+            }, 1000);
+        }
+
+        function showClaimReady(gameId, rewardPoints, placeId, gameUrl) {
+            const btn = document.getElementById('btn' + gameId);
+            const timerText = document.getElementById('timer' + gameId);
+            const statusBadge = document.getElementById('status' + gameId);
+
+            statusBadge.classList.add('hidden');
+            timerText.classList.remove('hidden');
+            timerText.innerText = "Completed! Claim your reward:";
+            timerText.style.color = "#22c55e";
+            btn.disabled = false;
+            btn.innerText = `Claim +${rewardPoints} Points`;
+            btn.onclick = function() {
+                claimPoints(gameId, rewardPoints, placeId, gameUrl);
+            };
+        }
+
+        function claimPoints(gameId, amount, placeId, gameUrl) {
+            points += amount;
+            document.getElementById('userPoints').innerText = points;
+            localStorage.setItem('buxbd_points_' + currentUser, points);
+            localStorage.removeItem(`buxbd_timer_${currentUser}_${gameId}`);
+            alert("Verified & Claimed! You earned " + amount + " points!");
+
+            const btn = document.getElementById('btn' + gameId);
+            const timerText = document.getElementById('timer' + gameId);
+            timerText.classList.add('hidden');
+            timerText.style.color = "#f59e0b";
+            btn.innerText = "Play & Verify";
+            btn.onclick = function() {
+                startVerifiedTracking(gameId, amount, placeId, gameUrl);
+            };
+        }
+
+        function requestWithdraw() {
+            const amount = parseInt(document.getElementById('withdrawAmount').value);
+            const type = document.getElementById('rewardType').value;
+
+            if (!amount || amount < 5) return alert("Minimum withdrawal is 5 Points!");
+            if (amount > points) return alert("You don't have enough points!");
+
+            points -= amount;
+            document.getElementById('userPoints').innerText = points;
+            document.getElementById('withdrawAmount').value = "";
+            localStorage.setItem('buxbd_points_' + currentUser, points);
+
+            historyList.unshift({ amount: amount, type: type, status: 'Pending' });
+            localStorage.setItem('buxbd_history_' + currentUser, JSON.stringify(historyList));
+            
+            renderHistory();
+            alert("Withdraw request submitted!");
+        }
+
+        function renderHistory() {
+            if (historyList.length === 0) return;
+            document.getElementById('historySection').classList.remove('hidden');
+            const historyDiv = document.getElementById('historyItems');
+            historyDiv.innerHTML = "";
+            historyList.forEach(item => {
+                historyDiv.innerHTML += `<div class="history-item"><span><strong>${item.amount} R$</strong> (${item.type})</span><span style="color:#f59e0b;">${item.status}</span></div>`;
+            });
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('buxbd_user');
+            location.reload();
+        }
+    </script>
+
+</body>
+</html>
