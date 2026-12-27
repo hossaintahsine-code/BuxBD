@@ -1,0 +1,7 @@
+{
+  "name": "buxbd-autopay",
+  "version": "1.0.0",
+  "dependencies": {
+    "noblox.js": "^4.15.0"
+  }
+}
